@@ -1,0 +1,48 @@
+Relatório (humanizado) – Singleton + SOLID (S e D) no LogiTrack
+No projeto LogiTrack (gerenciamento de frota), eu precisei organizar o sistema de forma que fosse fácil cadastrar veículos, consultar dados e evoluir o código sem “virar uma bola de neve”. Para isso, apliquei 2 ideias centrais: o padrão de projeto Singleton e dois princípios do SOLID: S (Single Responsibility) e D (Dependency Inversion).
+1) Padrão de Projeto Singleton (por que e como usei)
+O Singleton é um padrão que garante que uma classe tenha uma única instância durante toda a execução do sistema e que exista um ponto global controlado para acessar essa instância.
+No LogiTrack, faz sentido o gerenciador de frota ser único, porque a frota do sistema representa um “estado central”: lista de veículos e o mapa de busca por placa. Se cada parte do programa criasse um “gerenciador” diferente, eu poderia ter inconsistências, como cadastrar um caminhão em um gerenciador e tentar buscar em outro.
+Na prática, eu apliquei Singleton no GerenciadorFrota:
+•
+Construtor privado impede new GerenciadorFrota().
+•
+Método público getInstancia() retorna sempre a mesma instância.
+Resultado: o sistema inteiro trabalha com a mesma frota, evitando duplicidade de dados e garantindo consistência.
+2) SOLID – Princípio S (Single Responsibility Principle)
+O princípio S diz que “uma classe deve ter um único motivo para mudar”. Em outras palavras: cada classe deve ter uma responsabilidade bem definida.
+No LogiTrack, isso aparece assim:
+•
+Veiculo, Caminhao, Van (pacote modelo): responsáveis por representar os veículos e suas regras (ex.: autonomia).
+•
+Monitoravel (interface): responsável apenas pelo contrato de rastreamento.
+•
+GerenciadorFrota (serviço): responsável por gerenciar coleção de veículos (adicionar, listar disponíveis, relatório, buscar por placa).
+•
+Main (app): responsável pela interação com o usuário (menu).
+Esse cuidado evita classes “faz-tudo”. Se eu mudar regra de autonomia, eu mexo nos modelos. Se eu mudar o menu, eu mexo no Main. Se eu mudar a forma de armazenar frota, eu mexo no serviço.
+3) SOLID – Princípio D (Dependency Inversion Principle)
+O princípio D diz que:
+•
+módulos de alto nível não devem depender de módulos de baixo nível;
+•
+ambos devem depender de abstrações (interfaces);
+•
+abstrações não devem depender de detalhes; detalhes dependem de abstrações.
+No LogiTrack, em vez do Main depender diretamente de GerenciadorFrota, o Main depende da interface FrotaService. Assim:
+•
+Main conhece o “o que precisa” (adicionar, listar, buscar, relatar), não “como é implementado”.
+•
+GerenciadorFrota é um detalhe que implementa essa abstração.
+Isso melhora o projeto porque:
+•
+facilita trocar a implementação no futuro (ex.: GerenciadorFrotaEmArquivo, GerenciadorFrotaComBanco) sem reescrever o menu;
+•
+permite testes mais simples (posso simular um serviço falso que implementa a interface).
+Fechamento: por que isso deixa o sistema melhor
+•
+O Singleton resolveu o problema de consistência: existe um único gerenciador centralizando a frota.
+•
+O S (SRP) manteve o código organizado: cada classe tem uma missão clara, facilitando manutenção.
+•
+O D (DIP) deixou o sistema flexível: o Main fica desacoplado do “detalhe” da implementação, dependente de uma abstração.
